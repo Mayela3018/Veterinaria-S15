@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Elementos de la solución/">
+    <File Path="VeterinariaDB.sql" />
+  </Folder>
+  <Project Path="GatewayApi/GatewayApi.csproj" Id="b5cfb96c-bb5a-47a2-be5b-17446f390ba3" />
+  <Project Path="Veterinaria.Api/Veterinaria.Api.csproj" />
+  <Project Path="Veterinaria.Datos/Veterinaria.Datos.csproj" />
+  <Project Path="Veterinaria.Entidades/Veterinaria.Entidades.csproj" />
+  <Project Path="Veterinaria.Negocio/Veterinaria.Negocio.csproj" />
+  <Project Path="VeterinariosApi/VeterinariosApi.csproj" Id="a4529529-7028-4e7f-85bd-7b43bb195431" />
+</Solution>

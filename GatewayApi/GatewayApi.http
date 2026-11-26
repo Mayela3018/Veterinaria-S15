@@ -1,0 +1,82 @@
+@gateway = http://localhost:5000
+
+### 1) LOGIN Recepcionista → 200 (público)
+# @name loginRecepcion
+POST {{gateway}}/gateway/auth/login
+Content-Type: application/json
+
+{ "correo": "recepcion@vetcare.pe", "clave": "Recepcion123!" }
+
+### 2) LOGIN Veterinario → 200 (público)
+# @name loginVeterinario
+POST {{gateway}}/gateway/auth/login
+Content-Type: application/json
+
+{ "correo": "veterinario@vetcare.pe", "clave": "Veterinario123!" }
+
+### 3) GET mascotas → 200 (público)
+GET {{gateway}}/gateway/mascotas
+
+### 4) GET mascotas con filtro → 200 (el query string también pasa por el gateway)
+GET {{gateway}}/gateway/mascotas?especie=Perro
+
+### 5) POST mascota SIN token → 401 (lo responde el GATEWAY)
+POST {{gateway}}/gateway/mascotas
+Content-Type: application/json
+
+{ "nombre": "Bobby", "especie": "Perro", "raza": "Beagle", "edad": 2, "peso": 10.5, "duenoId": 5 }
+
+### 6) POST mascota CON token → 201
+# @name crearMascota
+POST {{gateway}}/gateway/mascotas
+Authorization: Bearer {{loginRecepcion.response.body.$.token}}
+Content-Type: application/json
+
+{ "nombre": "Bobby", "especie": "Perro", "raza": "Beagle", "edad": 2, "peso": 10.5, "duenoId": 5 }
+
+### 7) PUT mascota con Veterinario → 204
+PUT {{gateway}}/gateway/mascotas/{{crearMascota.response.body.$.id}}
+Authorization: Bearer {{loginVeterinario.response.body.$.token}}
+Content-Type: application/json
+
+{ "nombre": "Bobby", "especie": "Perro", "raza": "Beagle", "edad": 3, "peso": 11.2, "duenoId": 5 }
+
+### 8) DELETE mascota con Recepcionista → 403 (lo responde Veterinaria.Api por el ROL)
+DELETE {{gateway}}/gateway/mascotas/{{crearMascota.response.body.$.id}}
+Authorization: Bearer {{loginRecepcion.response.body.$.token}}
+
+### 9) DELETE mascota con Veterinario → 204
+DELETE {{gateway}}/gateway/mascotas/{{crearMascota.response.body.$.id}}
+Authorization: Bearer {{loginVeterinario.response.body.$.token}}
+
+### 10) GET dueños SIN token → 401 (gateway)
+GET {{gateway}}/gateway/duenos
+
+### 11) GET dueños CON token → 200
+GET {{gateway}}/gateway/duenos
+Authorization: Bearer {{loginRecepcion.response.body.$.token}}
+
+### 12) GET veterinarios SIN token → 401 (gateway)
+GET {{gateway}}/gateway/veterinarios
+
+### 13) GET veterinarios CON token → 200 (microservicio 2)
+GET {{gateway}}/gateway/veterinarios
+Authorization: Bearer {{loginVeterinario.response.body.$.token}}
+
+### 14) GET veterinario por id → 200
+GET {{gateway}}/gateway/veterinarios/2
+Authorization: Bearer {{loginVeterinario.response.body.$.token}}
+
+### 15) GET veterinarios filtrado por turno → 200
+GET {{gateway}}/gateway/veterinarios?turno=Tarde
+Authorization: Bearer {{loginVeterinario.response.body.$.token}}
+
+### 16) Ruta que NO está en ocelot.json → 404 (gateway)
+GET {{gateway}}/gateway/citas
+
+### 17) DIRECTO al microservicio 2 sin token → 401 (lo responde VeterinariosApi)
+GET http://localhost:5081/api/veterinarios
+
+### 18) 502 → ANTES de enviar, cierra la consola de VeterinariosApi
+GET {{gateway}}/gateway/veterinarios
+Authorization: Bearer {{loginVeterinario.response.body.$.token}}
